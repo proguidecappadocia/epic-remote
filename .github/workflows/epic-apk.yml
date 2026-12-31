@@ -36,8 +36,8 @@ jobs:
           [ "$missing" = 0 ] || exit 1
           base64 -d <<<"$ANDROID_SIGNING_KEY" > "$RUNNER_TEMP/epic.keystore"
           keytool -list -keystore "$RUNNER_TEMP/epic.keystore" -storepass:env ANDROID_KEY_STORE_PASSWORD \
-            -alias "$ANDROID_ALIAS" > /dev/null || {
-            echo "::error::The keystore does not open with this password and alias"
+            -alias "$ANDROID_ALIAS" > "$RUNNER_TEMP/keytool.log" 2>&1 || {
+            echo "::error::The keystore does not open with this password and alias: $(grep -m1 -i 'error' "$RUNNER_TEMP/keytool.log")"
             exit 1
           }
 
